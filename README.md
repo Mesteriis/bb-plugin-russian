@@ -16,6 +16,8 @@ bb plugin install . --yes
 
 Настройки: **Настройки → Russian**. В списке плагинов плагин называется **Russian**.
 
+В сборке Mesteriis сетевой перевод по умолчанию выключен.
+
 ```sh
 bb russian status
 bb russian status --json

@@ -6,7 +6,7 @@ import { createFakePluginHost, experimental_scanPublicSdkOnly } from '@get-bb/pl
 import plugin from '../server';
 import { POLICY_VERSION } from '../policy';
 test('RPC and CLI use public SDK and a real temporary SQLite database', async () => {
-  const { bb, harness } = createFakePluginHost({ pluginId: 'russian', settings: { online: false }, sdk: {
+  const { bb, harness } = createFakePluginHost({ pluginId: 'russian', sdk: {
     plugins: { list: async () => ({ plugins: [{ id: 'bb-account', name: 'bb account', cliCommand: { name: 'account', summary: 'Account settings' } }] }), catalog: { search: async () => ({ results: [{ displayName: 'Save', author: {name:'Demo Author'} }], collections: [], categories: [] }) } },
     providers: { list: async () => [] },
     projects: { list: async () => [] }, hosts: { list: async () => [] },
@@ -14,10 +14,11 @@ test('RPC and CLI use public SDK and a real temporary SQLite database', async ()
   try {
     plugin(bb);
     const boot = await harness.behavior.callRpc('bootstrap', null) as any;
+    assert.equal(boot.online, false, 'A fresh install must start offline');
     assert.ok(boot.names.includes('Save')); assert.ok(boot.names.includes('Demo Author'));
     assert.ok(boot.names.includes('bb account')); assert.ok(!boot.names.includes('account'), 'CLI command roots must not turn ordinary prose words into protected product names');
-    const result = await harness.behavior.callRpc('translate', {texts: ['Save', 'Cancel', 'An uncached explanatory text.']}) as any;
-    assert.deepEqual(result.translations, { Cancel: 'Отмена' });
+    const result = await harness.behavior.callRpc('translate', {texts: ['Save', 'Cancel', 'Search installed plugins', 'An uncached explanatory text.']}) as any;
+    assert.deepEqual(result.translations, { Cancel: 'Отмена', 'Search installed plugins': 'Поиск по установленным плагинам' });
     const glossary = createHash('sha256').update(POLICY_VERSION + '\n' + [...boot.names].sort().join('\n')).digest('hex').slice(0, 16);
     bb.storage.database().prepare('INSERT INTO translations VALUES (?, ?, ?, ?)').run('Read archived files automatically.', glossary, 'Автоматически читает архивные файлы.', Date.now());
     const offline = await harness.behavior.callRpc('translate', {texts: ['Read archived files automatically.']}) as any;

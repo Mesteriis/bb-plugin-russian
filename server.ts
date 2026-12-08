@@ -17,7 +17,7 @@ export const rpcContract = defineRpcContract({
 export default function plugin(bb: BbPluginApi) {
   const settings = bb.settings.define({
     enabled: { type: 'boolean', label: 'Русификация интерфейса', default: true },
-    online: { type: 'boolean', label: 'Автоматически переводить новые описания через Google Translate', default: true },
+    online: { type: 'boolean', label: 'Автоматически переводить новые описания через Google Translate', default: false },
     preserve: { type: 'string', label: 'Дополнительные названия, которые нужно сохранить (по одному в строке)', experimental_multiline: true, default: '', experimental_schema: z.string().max(10000) },
   });
   const db = bb.storage.database();
